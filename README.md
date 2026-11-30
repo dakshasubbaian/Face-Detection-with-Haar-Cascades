@@ -3,190 +3,224 @@
 ## NAME: DAKSHA SUBBAIAN
 ## REGISTER NUMBER: 212223230036
 
-## **Aim**
+## Aim
 
-To write a Python program using OpenCV and Matplotlib to perform the following image processing operations:
+To write a Python program using OpenCV to perform the following image manipulations:  
+i) Extract ROI from an image.  
+ii) Perform face detection using Haar Cascades in static images.  
+iii) Perform eye detection in images.  
+iv) Perform face detection with label in real-time video from webcam.
 
-i) Load and display grayscale images.\
-ii) Perform face detection using Haar Cascades in static images.\
-iii) Perform face detection in group images by adjusting detection parameters.\
-iv) Perform eye detection in images with and without spectacles.
+## Software Required
 
-## **Software Required**
+- Anaconda - Python 3.7 or above  
+- OpenCV library (`opencv-python`)  
+- Matplotlib library (`matplotlib`)  
+- Jupyter Notebook or any Python IDE (e.g., VS Code, PyCharm)
 
-- Anaconda – Python 3.7 or above
-- OpenCV library (`opencv-python==4.12.0.88`)
-- NumPy library (`numpy`)
-- Matplotlib library (`matplotlib`)
-- Jupyter Notebook or Google Colab
 
-## **Algorithm**
+## Algorithm
 
-### **I) Load and Display Images**
+1. Import the required libraries such as OpenCV, NumPy, Matplotlib and OS.
 
-- Step 1: Import the necessary packages: `numpy`, `cv2` and `matplotlib.pyplot`.
-- Step 2: Load the three input images using `cv2.imread()` with flag `0` to convert them into grayscale.
-- Step 3: Display the images using `plt.imshow()` with `cmap='gray'`.
-- Step 4: Use `plt.show()` to visualize each image.
+2. Read the input image using cv2.imread().
 
-### **II) Load Haar Cascade Classifier for Face Detection**
+3. Convert the original image from BGR to RGB and display it.
 
-- Step 1: Locate the pre-trained Haar Cascade XML file using `cv2.data.haarcascades`.
-- Step 2: Load `haarcascade_frontalface_default.xml` using `cv2.CascadeClassifier()`.
+4. Extract the Region of Interest (ROI) using array slicing.
 
-### **III) Perform Face Detection in Images**
+5. Create a mask and perform image segmentation using cv2.bitwise_and().
 
-- Step 1: Define a function `detect_face()` that accepts an input image.
-- Step 2: Create a copy of the input image using `img.copy()`.
-- Step 3: Detect faces using `face_cascade.detectMultiScale()`.
-- Step 4: Obtain the coordinates, width and height of each detected face.
-- Step 5: Draw white rectangles around the detected faces with a thickness of 10 using `cv2.rectangle()`.
-- Step 6: Return the processed image.
-- Step 7: Apply the function to the image with spectacles and the group image.
-- Step 8: Display the resulting images using Matplotlib.
+6. Convert the image into grayscale using cv2.cvtColor().
 
-### **IV) Perform Face Detection with Adjusted Parameters**
+7. Apply Gaussian Blur to reduce noise in the image.
 
-- Step 1: Define a function `adj_detect_face()` that accepts an input image.
-- Step 2: Create a copy of the input image.
-- Step 3: Apply `face_cascade.detectMultiScale()` with `scaleFactor=1.2` and `minNeighbors=5`.
-- Step 4: Draw white rectangles around the detected faces with a thickness of 10.
-- Step 5: Return the processed image.
-- Step 6: Apply the function to the group image.
-- Step 7: Display the resulting image and observe the detection performance.
+8. Perform Canny Edge Detection and find contours using OpenCV functions.
 
-### **V) Load Haar Cascade Classifier for Eye Detection**
+9. Load the MobileNet-SSD model and detect objects with confidence greater than 0.5.
 
-- Step 1: Locate the pre-trained eye cascade XML file using `cv2.data.haarcascades`.
-- Step 2: Load `haarcascade_eye.xml` using `cv2.CascadeClassifier()`.
+10. Draw bounding boxes with object labels and display the final output images using Matplotlib.
 
-### **VI) Perform Eye Detection in Images**
+  
 
-- Step 1: Define a function `detect_eyes()` that accepts an input image.
-- Step 2: Create a copy of the input image using `img.copy()`.
-- Step 3: Detect eyes using `eye_cascade.detectMultiScale()`.
-- Step 4: Obtain the coordinates, width and height of each detected eye.
-- Step 5: Draw white rectangles around the detected eyes with a thickness of 10.
-- Step 6: Return the processed image.
-- Step 7: Apply the function to images with and without spectacles.
-- Step 8: Display the resulting images using `plt.imshow()` with `cmap='gray'`.
-- Step 9: Observe the limitations of eye detection when the subject wears spectacles.
+## Program
 
-## **Program**
-```
-import numpy as np
+## I) ROI Segmentation in an Image using Bitwise AND
+``` python
 import cv2
+import numpy as np
 import matplotlib.pyplot as plt
-%matplotlib inline
 
-# Load grayscale images
-model = cv2.imread('image_01.png', 0)
-withglass = cv2.imread('image_02.png', 0)
-group = cv2.imread('image_03.png', 0)
+# Step 1: Read the image
+image = cv2.imread('Qno.1.jpg')
 
-# Display original images
-plt.imshow(model, cmap='gray')
+if image is None:
+    raise FileNotFoundError("Image not found. Check the image path.")
+
+image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+# Step 2: Display the original image
+plt.imshow(image_rgb)
+plt.title("Original Image")
+plt.axis('on')
 plt.show()
 
-plt.imshow(withglass, cmap='gray')
-plt.show()
+# Step 3: Define the Region of Interest (ROI)
+roi = image[100:420, 200:550]
 
-plt.imshow(group, cmap='gray')
-plt.show()
+# Step 4: Create a blank mask
+mask = np.zeros_like(image)
 
-# Load Haar Cascade for face detection
-face_cascade = cv2.CascadeClassifier(
-    cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
-)
+# Step 5: Place ROI on the mask
+mask[100:420, 200:550] = roi
 
-# Face detection function
-def detect_face(img):
-    face_img = img.copy()
+# Step 6: Perform bitwise AND
+segmented_roi = cv2.bitwise_and(image, mask)
 
-    face_rects = face_cascade.detectMultiScale(face_img)
+# Step 7: Display the segmented ROI
+segmented_roi_rgb = cv2.cvtColor(segmented_roi, cv2.COLOR_BGR2RGB)
 
-    for (x, y, w, h) in face_rects:
-        cv2.rectangle(face_img, (x, y), (x+w, y+h),
-                      (255, 255, 255), 10)
-
-    return face_img
-
-# Face detection in image with spectacles
-result = detect_face(withglass)
-plt.imshow(result, cmap='gray')
-plt.show()
-
-# Face detection in group image
-result = detect_face(group)
-plt.imshow(result, cmap='gray')
-plt.show()
-
-# Face detection with adjusted parameters
-def adj_detect_face(img):
-    face_img = img.copy()
-
-    face_rects = face_cascade.detectMultiScale(
-        face_img, scaleFactor=1.2, minNeighbors=5
-    )
-
-    for (x, y, w, h) in face_rects:
-        cv2.rectangle(face_img, (x, y), (x+w, y+h),
-                      (255, 255, 255), 10)
-
-    return face_img
-
-# Display adjusted face detection result
-result = adj_detect_face(group)
-plt.imshow(result, cmap='gray')
-plt.show()
-
-# Load Haar Cascade for eye detection
-eye_cascade = cv2.CascadeClassifier(
-    cv2.data.haarcascades + 'haarcascade_eye.xml'
-)
-
-# Eye detection function
-def detect_eyes(img):
-    face_img = img.copy()
-
-    eyes = eye_cascade.detectMultiScale(face_img)
-
-    for (x, y, w, h) in eyes:
-        cv2.rectangle(face_img, (x, y), (x+w, y+h),
-                      (255, 255, 255), 10)
-
-    return face_img
-
-# Eye detection without spectacles
-result = detect_eyes(model)
-plt.imshow(result, cmap='gray')
-plt.show()
-
-# Eye detection with spectacles
-result = detect_eyes(withglass)
-plt.imshow(result, cmap='gray')
+plt.imshow(segmented_roi_rgb)
+plt.title("Segmented ROI")
+plt.axis('off')
 plt.show()
 ```
-## **Output**
 
-<img width="537" height="520" alt="image" src="https://github.com/user-attachments/assets/545821b0-2305-45b4-bf35-c4fb72baf9b1" />
+## II) Handwriting Detection in an Image
+```python
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
 
-<img width="387" height="522" alt="image" src="https://github.com/user-attachments/assets/1d29a14b-5402-457a-9247-94bdeb363e52" />
+# Step 1: Read image
+image = cv2.imread('your_image_1.jpg')
 
-<img width="538" height="515" alt="image" src="https://github.com/user-attachments/assets/5889eff7-2a27-4814-a4bb-1a627e190a38" />
+if image is None:
+    raise FileNotFoundError("Image not found. Check image path.")
 
-<img width="387" height="516" alt="image" src="https://github.com/user-attachments/assets/ab2b31d7-83c9-42c8-a443-3347ee9049b4" />
+image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
-<img width="540" height="517" alt="image" src="https://github.com/user-attachments/assets/a6dd2861-b28a-4c79-ac2f-f1754edfc975" />
+# Original Image
+plt.imshow(image_rgb)
+plt.title("Original Image")
+plt.axis('off')
+plt.show()
 
-<img width="542" height="520" alt="image" src="https://github.com/user-attachments/assets/c7ed6b57-5bef-4486-b99c-33d44c6d261b" />
+# Step 2: Convert image to grayscale
+gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
-<img width="540" height="512" alt="image" src="https://github.com/user-attachments/assets/9038dcbd-ec96-48a5-a127-7e13c8de9f8c" />
+# Step 3: Apply Gaussian blur
+blurred_image = cv2.GaussianBlur(gray_image, (5, 5), 0)
 
-<img width="538" height="516" alt="image" src="https://github.com/user-attachments/assets/c33573cd-db4a-4f77-997d-1b006a5887e3" />
+# Step 4: Apply Canny edge detection
+edges = cv2.Canny(blurred_image, 50, 150)
 
-<img width="383" height="517" alt="image" src="https://github.com/user-attachments/assets/aae67321-9c21-4568-a721-5c59cf809ad9" />
+# Display Canny Edge Detection
+plt.imshow(edges, cmap='gray')
+plt.title("Canny Edge Detection")
+plt.axis('off')
+plt.show()
 
-## **Result**
+# Step 5: Find contours
+contours, _ = cv2.findContours(
+    edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+)
 
-Thus, the Python program for face and eye detection using Haar Cascade classifiers in OpenCV was implemented. Face detection, multiple-face detection, parameter adjustment and eye detection were performed on static images using OpenCV and Matplotlib.
+# Step 6: Filter contours and draw bounding boxes
+result_image = image.copy()
+
+for contour in contours:
+    if cv2.contourArea(contour) > 50:
+        x, y, w, h = cv2.boundingRect(contour)
+        cv2.rectangle(
+            result_image,
+            (x, y),
+            (x + w, y + h),
+            (0, 255, 0),
+            2
+        )
+
+# Step 7: Display handwriting detection result
+plt.imshow(cv2.cvtColor(result_image, cv2.COLOR_BGR2RGB))
+plt.title("Handwriting Detection")
+plt.axis('off')
+plt.show()
+```
+
+## III) Object Detection with Labels using MobileNet-SSD
+```python
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Step 1: Set configuration and weights files
+config_file = 'deploy.prototxt'
+weights = 'mobilenet_iter_73000.caffemodel'
+
+# Step 2: Load pretrained DNN model
+net = cv2.dnn.readNetFromCaffe(config_file, weights)
+
+# Step 3: Define class labels
+class_labels = {0: 'background', 1: 'aeroplane', 2: 'bicycle', 3: 'bird', 4: 'boat',
+                5: 'bottle', 6: 'bus', 7: 'car', 8: 'cat', 9: 'chair', 10: 'cow', 11: 'diningtable',
+                12: 'dog', 13: 'horse', 14: 'motorbike', 15: 'person', 16: 'pottedplant', 17: 'sheep',
+                18: 'sofa', 19: 'train', 20: 'tvmonitor'}
+
+# Step 4: Read image
+image = cv2.imread('bicycle.jpg')
+
+if image is None:
+    raise FileNotFoundError("Image not found. Check image path.")
+
+(h, w) = image.shape[:2]
+
+# Step 5: Convert image to RGB
+image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+# Step 6: Create blob for DNN processing
+blob = cv2.dnn.blobFromImage(
+    image, 0.007843, (300, 300), 127.5
+)
+# Step 7: Flatten the index, confidence
+for i in range(detections.shape[2]):
+    confidence = detections[0, 0, i, 2]
+
+    if confidence > 0.5:  # Confidence threshold
+        index = int(detections[0, 0, i, 1])  # Get class index
+        label = class_labels[index]  # Get label name
+        box = detections[0, 0, i, 3:7] * np.array([w, h, w, h])
+        (startX, startY, endX, endY) = box.astype("int")
+# Step 8: Draw rectangles and labels on the image
+        cv2.rectangle(image_rgb, (startX, startY), (endX, endY), (0, 255, 0), 2)
+        cv2.putText(image_rgb, label, (startX, startY - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 0), 2)
+        
+
+# Step 9: Display output
+plt.imshow(image_rgb)
+plt.title("Object Detection with MobileNet-SSD")
+plt.axis("off")
+plt.show()
+
+
+```
+## Output
+
+<img width="387" height="540" alt="image" src="https://github.com/user-attachments/assets/16bbdaad-b9ff-4adc-acdb-02be53e91e8a" />
+
+<img width="330" height="512" alt="image" src="https://github.com/user-attachments/assets/8204302a-dd6f-48c9-b292-7939479babb2" />
+
+
+<img width="571" height="297" alt="image" src="https://github.com/user-attachments/assets/c262bd5c-361f-4799-a5e9-5cdb56f75a3d" />
+
+<img width="605" height="293" alt="image" src="https://github.com/user-attachments/assets/c8c119e0-b5b7-4f6b-bf56-25a87cdfa605" />
+
+<img width="581" height="281" alt="image" src="https://github.com/user-attachments/assets/0e2a5414-296e-4dbd-a687-86571a318156" />
+
+<img width="571" height="460" alt="image" src="https://github.com/user-attachments/assets/bda57d52-c8cf-45e7-804c-b89a12f4807b" />
+
+
+
+
+
+## Result :
+Thus, to write a Python program using OpenCV to perform image manipulations for the given objectives is executed sucessfully.
